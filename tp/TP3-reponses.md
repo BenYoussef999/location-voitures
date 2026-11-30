@@ -108,3 +108,58 @@ Pourquoi Réservation est une classe à part : elle relie un client et une voitu
 **400 aujourd'hui, 201 demain : non.** Ligne 12 (31 jours) ou ligne 16 (société) : la demande enfreint une règle (RM-04, RM-01), quel que soit l'état du parc. Il faut changer la demande.
 
 C'est toute la différence : avec 400, le client doit corriger sa demande ; avec 409, sa demande est bonne, mais le parc ne convient pas pour le moment.
+### Q8 — Lire l'exemple (GET /categories/libres, US-01)
+
+**a)** Les lignes de vie sont **Client**, **API**, **Service** et **Dépôt**. Le client ne parle jamais au Dépôt, à cause de l'architecture en couches (ADR-001) : il ne s'adresse qu'à l'API, qui passe la demande au Service ; seul le Service lit le Dépôt.
+
+**b)** Une **flèche pleine** est un message, c'est-à-dire une demande (`GET /categories/libres`, l'appel au Service, « lire les voitures et les réservations »). Une flèche en **pointillés** est une réponse (« données », « catégories libres », « 200 + liste », « 400 + message »).
+
+**c)** Non. Le cadre `break [dates invalides]` renvoie 400 puis arrête le scénario : la lecture du Dépôt, placée sous le cadre, n'est jamais atteinte.
+
+*Remarque : le diagramme d'exemple de US-01 n'est pas dans le dossier ; les réponses ci-dessus décrivent sa structure d'après l'architecture (ADR-001) et le contrat `GET /categories/libres`.*
+
+### Q9 — Préparer le diagramme de US-02
+
+**a) Qui envoie, qui reçoit**
+
+| Étape | Qui envoie | Qui reçoit | Message |
+|---|---|---|---|
+| 1 | Client | API | `POST /reservations` (categorie, dateDebut, dateFin, client) |
+| 2 | API | Service | `reserver(demande)` |
+| 3 | Service | Service | vérifier les règles de la demande : particulier (RM-01), 21 ans (RM-02), permis (RM-03), durée de 1 à 30 jours (RM-04) |
+| 4 | Service | Dépôt | lire les voitures de la catégorie |
+| 5 | Service | Dépôt | lire leurs réservations et leurs entretiens |
+| 6 | Service | Service | chercher une voiture libre : pas de chevauchement (REQ-F-16), 2 h d'écart (RM-12), ni entretien ni retirée (RM-16) |
+| 7 | Service | Dépôt | lire les retours en retard du client (RM-10) |
+| 8 | Service | Service | calculer le prix (RM-05 à RM-09, remise selon RM-10) |
+| 9 | Service | Dépôt | enregistrer la réservation (confirmée immédiatement, RM-15) |
+| 10 | Service | API | réservation créée (réponse) |
+| 11 | API | Client | 201 + réservation (réponse) |
+
+Points clés : les étapes 3, 6 et 8 sont faites par le Service lui-même. Les étapes 4, 5, 7 et 9 vont toujours du Service au Dépôt, jamais de l'API au Dépôt.
+
+**b) Les deux arrêts**
+
+| Arrêt | Après l'étape | Réponse | Lignes du tableau de US-02 |
+|---|---|---|---|
+| Une règle de la demande n'est pas respectée (société, âge, permis, durée) | 3 | 400 + message | 12, 16, 17, 19 |
+| Aucune voiture de la catégorie n'est libre (réservée, moins de 2 h d'écart, en entretien) | 6 | 409 + message | 1, 2, 3, 5, 8 |
+
+Les lignes 4, 6, 7, 9, 10, 11, 13, 14, 18, 20, 21 et 22 ne s'arrêtent nulle part : elles vont jusqu'au **201**. La ligne 15 dépend de la question ouverte sur le forfait week-end : avec l'hypothèse retenue, elle aboutit aussi à 201.
+
+Ordre des vérifications : d'abord ce qui ne demande **aucune lecture** (règles de la demande, étape 3), puis les voitures et leurs réservations (étapes 4 à 6). On évite ainsi des lectures inutiles pour une demande déjà fausse. Le prix (étapes 7 et 8) n'est calculé qu'une fois la voiture trouvée, car un refus n'a pas besoin de prix.
+
+### Q10 — Le diagramme
+
+![Diagramme de séquence de US-02](../docs/modeles/sequence-us-02.drawio.png)
+
+4 lignes de vie (Client, API, Service, Dépôt) ; messages en flèches pleines, réponses en pointillés ; un cadre `break` juste après chaque vérification, dans l'ordre ; une seule réponse 201, tout en bas ; aucune flèche ne saute une couche.
+
+### Q11 — Pourquoi le Service, et pas l'API ?
+
+Le chevauchement (REQ-F-16) et les autres règles de US-02 (RM-01 à RM-16) sont des règles métier, et l'ADR-001 place les règles métier dans le Service. L'API se contente de recevoir la requête et de traduire le résultat en code HTTP (400 ou 409 pour un refus, 201 pour une réservation créée).
+
+Autres raisons valables :
+- Le Service a besoin du Dépôt pour lire les voitures et les réservations, et seul le Service l'appelle.
+- Les règles se testent sans HTTP (TP4).
+- Les règles restent au même endroit si on ajoute un autre point d'entrée : la réservation au comptoir (US-04) applique « les mêmes règles qu'en ligne » (REQ-F-04), donc le même Service.
