@@ -1,0 +1,223 @@
+openapi: 3.0.3
+info:
+  title: Location de voitures
+  version: 1.0.0
+paths:
+  /categories/libres:
+    get:
+      summary: Voir les catégories disponibles sur une période (US-01)
+      parameters:
+        - name: dateDebut
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
+          example: "2026-12-07T10:00:00+01:00"
+        - name: dateFin
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
+          example: "2026-12-09T10:00:00+01:00"
+      responses:
+        "200":
+          description: Liste des catégories qui ont au moins une voiture libre sur toute la période (liste vide si aucune)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Categorie"
+        "400":
+          description: Paramètres invalides (date mal écrite, fin avant début)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+  /reservations:
+    post:
+      summary: Réserver une catégorie de voiture (US-02)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DemandeReservation"
+      responses:
+        "201":
+          description: Réservation créée et confirmée immédiatement (RM-15)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+        "400":
+          description: Demande refusée par une règle (client non particulier, âge, permis, durée de 1 à 30 jours)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+        "409":
+          description: Conflit avec l'état actuel du parc (aucune voiture de la catégorie libre sur toute la période, délai de 2 h non respecté, voiture en entretien)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+  /prix:
+    get:
+      summary: Voir le prix d'une location avant de la confirmer (US-03)
+      parameters:
+        - name: categorie
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [A, B, C]
+          example: B
+        - name: dateDebut
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
+          example: "2026-12-14T09:00:00+01:00"
+        - name: dateFin
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
+          example: "2026-12-21T09:00:00+01:00"
+        - name: clientNom
+          in: query
+          required: false
+          description: Nom du client, pour savoir s'il a perdu la remise de 10 % après un retard (RM-10)
+          schema:
+            type: string
+          example: Sami
+      responses:
+        "200":
+          description: Prix des jours pour la période demandée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prix"
+        "400":
+          description: Paramètres invalides (catégorie inconnue, date mal écrite, fin avant début, durée hors de 1 à 30 jours)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erreur"
+components:
+  schemas:
+    Categorie:
+      type: object
+      properties:
+        code:
+          type: string
+          enum: [A, B, C]
+          example: B
+        tarifJournalier:
+          type: number
+          description: Tarif par jour, en DT
+          example: 120
+    Erreur:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Une location dure au maximum 30 jours.
+    Client:
+      type: object
+      required: [nom, type, dateNaissance, dateObtentionPermis]
+      properties:
+        nom:
+          type: string
+          example: Sami
+        type:
+          type: string
+          enum: [particulier, société]
+          example: particulier
+        dateNaissance:
+          type: string
+          format: date
+          example: "1991-05-12"
+        dateObtentionPermis:
+          type: string
+          format: date
+          example: "2015-06-20"
+    DemandeReservation:
+      type: object
+      required: [categorie, dateDebut, dateFin, client]
+      properties:
+        categorie:
+          type: string
+          enum: [A, B, C]
+          example: B
+        dateDebut:
+          type: string
+          format: date-time
+          example: "2026-12-07T10:00:00+01:00"
+        dateFin:
+          type: string
+          format: date-time
+          example: "2026-12-09T10:00:00+01:00"
+        client:
+          $ref: "#/components/schemas/Client"
+    Reservation:
+      type: object
+      properties:
+        client:
+          type: string
+          description: Nom du client
+          example: Sami
+        categorie:
+          type: string
+          enum: [A, B, C]
+          example: B
+        voiture:
+          type: string
+          description: Immatriculation de la voiture attribuée par le système
+          example: B1
+        dateDebut:
+          type: string
+          format: date-time
+          example: "2026-12-07T10:00:00+01:00"
+        dateFinPrevue:
+          type: string
+          format: date-time
+          example: "2026-12-09T10:00:00+01:00"
+        statut:
+          type: string
+          enum: [confirmée, annulée]
+          example: confirmée
+        prixAnnonce:
+          type: number
+          description: Prix des jours en DT, avant kilomètres supplémentaires
+          example: 240
+    Prix:
+      type: object
+      properties:
+        categorie:
+          type: string
+          enum: [A, B, C]
+          example: B
+        nombreJours:
+          type: integer
+          description: Jours comptés (journée commencée = journée due)
+          example: 7
+        tarifJournalier:
+          type: number
+          example: 120
+        remisePourcent:
+          type: number
+          description: Remise appliquée sur le prix des jours (0 ou 10)
+          example: 10
+        prixAnnonce:
+          type: number
+          description: Prix des jours en DT
+          example: 756
+        information:
+          type: string
+          example: Le calcul suppose un retour à la date et à l'heure prévues ; les kilomètres supplémentaires sont calculés et payés au retour.

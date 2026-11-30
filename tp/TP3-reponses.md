@@ -89,3 +89,22 @@ Test : l'acteur peut-il dire « aujourd'hui, j'ai utilisé le système pour… �
 **a)** Un client fait **0..*** réservation(s). Une réservation est faite par **1** client. Une voiture a **0..*** réservation(s). Une réservation concerne **1** voiture. Une catégorie regroupe **0..*** voiture(s). Une voiture appartient à **1** catégorie. Une voiture a **0..*** entretien(s). Un entretien concerne **1** voiture.
 
 Pourquoi Réservation est une classe à part : elle relie un client et une voiture, et elle porte ses propres informations (dates, kilométrages, prix, remise). Une voiture est louée plusieurs fois au fil du temps, et un client réserve plusieurs fois. Un simple attribut de Voiture ne pourrait ni garder plusieurs réservations, ni dire quel client les a faites.  
+
+
+## Partie 3 — Contrat d'API
+
+### Q6 — Lire l'exemple (GET /salles/libres, équivalent de GET /categories/libres)
+
+**a)** Les données envoyées sont dans `parameters` (`dateDebut`, `dateFin`), avec `in: query` : elles sont dans l'adresse. Les réponses possibles sont dans `responses`, une par code (`"200"`, `"400"`).
+
+**b)** Un code **400** avec un objet `Erreur` qui contient un `message`, par exemple « La date de fin doit être après la date de début. »
+
+**c)** `$ref: "#/components/schemas/Categorie"` renvoie au schéma `Categorie`, défini une seule fois dans `components/schemas`. On ne le recopie pas : si Categorie change, on le modifie à un seul endroit.
+
+### Q7 c — 409 aujourd'hui et 201 demain ? 400 aujourd'hui et 201 demain ?
+
+**409 aujourd'hui, 201 demain : oui.** Ligne 1 de US-02 (catégorie A, du lun. 7 déc. 10h00 au mer. 9 déc. 10h00) : si l'agence annule la réservation de A1, la même demande est acceptée. De même pour la ligne 8 : si C1 est remise en service avant le 15 déc., la demande passe.
+
+**400 aujourd'hui, 201 demain : non.** Ligne 12 (31 jours) ou ligne 16 (société) : la demande enfreint une règle (RM-04, RM-01), quel que soit l'état du parc. Il faut changer la demande.
+
+C'est toute la différence : avec 400, le client doit corriger sa demande ; avec 409, sa demande est bonne, mais le parc ne convient pas pour le moment.

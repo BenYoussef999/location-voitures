@@ -15,30 +15,32 @@ Situation de départ. Chaque demande est évaluée seule, sur cette situation :
 - Sauf mention contraire, la demande est faite aujourd'hui (samedi 28 nov. 2026) par Sami : particulier, 35 ans, permis depuis 2015, jamais rendu une voiture en retard.
 - Le prix indiqué est le prix des jours (les kilomètres se paient au retour).
 
-| #  | Demande                                                                                      | Décision             | Règle                                                    |
-|----|----------------------------------------------------------------------------------------------|----------------------|----------------------------------------------------------|
-| 1  | A, lun. 7 déc. 10h00 → mer. 9 déc. 10h00                                                     | Refusée              | REQ-F-16 : A1 déjà réservée sur ce créneau               |
-| 2  | A, mar. 8 déc. 08h00 → jeu. 10 déc. 08h00                                                    | Refusée              | REQ-F-16 : chevauchement partiel                         |
-| 3  | A, dim. 6 déc. 10h00 → jeu. 10 déc. 10h00                                                    | Refusée              | REQ-F-16 : la demande englobe la réservation existante   |
-| 4  | A, mer. 9 déc. 12h00 → ven. 11 déc. 12h00                                                    | Acceptée — 160 DT    | RM-12 : exactement 2 h après le retour prévu             |
-| 5  | A, mer. 9 déc. 11h00 → ven. 11 déc. 11h00                                                    | Refusée              | RM-12 : moins de 2 h après le retour prévu               |
-| 6  | B, lun. 7 déc. 10h00 → mer. 9 déc. 10h00 (2 jours)                                           | Acceptée — 240 DT    | RM-05, RM-07, RM-15 : confirmée immédiatement            |
-| 7  | B, lun. 7 déc. 10h00 → mar. 8 déc. 10h01                                                     | Acceptée — 240 DT    | RM-06 : 24 h 01 = 2 jours                                |
-| 8  | C, mar. 15 déc. 10h00 → jeu. 17 déc. 10h00                                                   | Refusée              | RM-16 : C1 en entretien                                  |
-| 9  | B, lun. 14 déc. 09h00 → lun. 21 déc. 09h00 (7 jours)                                         | Acceptée — 756 DT    | RM-08 : 840 DT − 10 %                                    |
-| 10 | B, lun. 14 déc. 09h00 → dim. 20 déc. 09h00 (6 jours)                                         | Acceptée — 720 DT    | RM-08 : pas de remise sous 7 jours                       |
-| 11 | B, lun. 14 déc. 09h00 → mer. 13 janv. 2027 09h00 (30 jours)                                  | Acceptée — 3 240 DT  | RM-04 : limite des 30 jours ; RM-08 : 3 600 DT − 10 %    |
-| 12 | B, lun. 14 déc. 09h00 → jeu. 14 janv. 2027 09h00 (31 jours)                                  | Refusée              | RM-04 : plus de 30 jours                                 |
-| 13 | B, ven. 4 déc. 17h00 → lun. 7 déc. 09h00                                                     | Acceptée — 240 DT    | RM-09 : forfait week-end, plafonné à 2 jours             |
-| 14 | B, ven. 4 déc. 16h59 → lun. 7 déc. 09h00                                                     | Acceptée — 360 DT    | RM-09 non applicable (prise avant 17h00) : 3 jours       |
-| 15 | B, ven. 4 déc. 17h00 → lun. 7 déc. 09h01                                                     | À confirmer          | RM-09 : question ouverte (retour après lundi 9h00)       |
-| 16 | B, lun. 14 déc. 09h00 → jeu. 17 déc. 09h00, client = une société                            | Refusée              | RM-01 : seuls les particuliers louent                    |
-| 17 | B, lun. 14 déc. 09h00 → jeu. 17 déc. 09h00, client né le 15 déc. 2005, permis obtenu le 20 déc. 2023 | Refusée     | RM-02 : 20 ans le 14 déc. 2026                           |
-| 18 | B, lun. 14 déc. 09h00 → jeu. 17 déc. 09h00, client né le 14 déc. 2005, permis obtenu le 20 déc. 2023 | Acceptée — 360 DT | RM-02 : 21 ans révolus le jour même                |
-| 19 | B, lun. 14 déc. 09h00 → jeu. 17 déc. 09h00, permis obtenu le 14 déc. 2024                    | Refusée              | RM-03 : exactement 2 ans, pas « plus de 2 ans »          |
-| 20 | B, lun. 14 déc. 09h00 → jeu. 17 déc. 09h00, permis obtenu le 13 déc. 2024                    | Acceptée — 360 DT    | RM-03 : plus de 2 ans                                    |
-| 21 | B, lun. 11 janv. 2027 09h00 → lun. 18 janv. 2027 09h00 (7 jours), demande faite le jeu. 7 janv. 2027, client rendu en retard (3 h) le 10 oct. 2026 | Acceptée — 840 DT | RM-10 : remise de 10 % perdue (moins de 90 jours) |
-| 22 | Même location que la ligne 21, demande faite le ven. 8 janv. 2027                            | Acceptée — 756 DT    | RM-10 : 90 jours écoulés, remise retrouvée               |
+| #  | Demande                                                                                      | Décision             | Règle                                                    | Code HTTP |
+|----|----------------------------------------------------------------------------------------------|----------------------|----------------------------------------------------------|------------|
+| 1  | A, lun. 7 déc. 10h00 → mer. 9 déc. 10h00                                                     | Refusée              | REQ-F-16 : A1 déjà réservée sur ce créneau               | **409** |
+| 2  | A, mar. 8 déc. 08h00 → jeu. 10 déc. 08h00                                                    | Refusée              | REQ-F-16 : chevauchement partiel                         | **409** |
+| 3  | A, dim. 6 déc. 10h00 → jeu. 10 déc. 10h00                                                    | Refusée              | REQ-F-16 : la demande englobe la réservation existante   | **409** |
+| 4  | A, mer. 9 déc. 12h00 → ven. 11 déc. 12h00                                                    | Acceptée — 160 DT    | RM-12 : exactement 2 h après le retour prévu             | **201** |
+| 5  | A, mer. 9 déc. 11h00 → ven. 11 déc. 11h00                                                    | Refusée              | RM-12 : moins de 2 h après le retour prévu               | **409** |
+| 6  | B, lun. 7 déc. 10h00 → mer. 9 déc. 10h00 (2 jours)                                           | Acceptée — 240 DT    | RM-05, RM-07, RM-15 : confirmée immédiatement            | **201** |
+| 7  | B, lun. 7 déc. 10h00 → mar. 8 déc. 10h01                                                     | Acceptée — 240 DT    | RM-06 : 24 h 01 = 2 jours                                | **201** |
+| 8  | C, mar. 15 déc. 10h00 → jeu. 17 déc. 10h00                                                   | Refusée              | RM-16 : C1 en entretien                                  | **409** |
+| 9  | B, lun. 14 déc. 09h00 → lun. 21 déc. 09h00 (7 jours)                                         | Acceptée — 756 DT    | RM-08 : 840 DT − 10 %                                    | **201** |
+| 10 | B, lun. 14 déc. 09h00 → dim. 20 déc. 09h00 (6 jours)                                         | Acceptée — 720 DT    | RM-08 : pas de remise sous 7 jours                       | **201** |
+| 11 | B, lun. 14 déc. 09h00 → mer. 13 janv. 2027 09h00 (30 jours)                                  | Acceptée — 3 240 DT  | RM-04 : limite des 30 jours ; RM-08 : 3 600 DT − 10 %    | **201** |
+| 12 | B, lun. 14 déc. 09h00 → jeu. 14 janv. 2027 09h00 (31 jours)                                  | Refusée              | RM-04 : plus de 30 jours                                 | **400** |
+| 13 | B, ven. 4 déc. 17h00 → lun. 7 déc. 09h00                                                     | Acceptée — 240 DT    | RM-09 : forfait week-end, plafonné à 2 jours             | **201** |
+| 14 | B, ven. 4 déc. 16h59 → lun. 7 déc. 09h00                                                     | Acceptée — 360 DT    | RM-09 non applicable (prise avant 17h00) : 3 jours       | **201** |
+| 15 | B, ven. 4 déc. 17h00 → lun. 7 déc. 09h01                                                     | À confirmer          | RM-09 : question ouverte (retour après lundi 9h00)       | **201 si l'hypothèse est retenue** |
+| 16 | B, lun. 14 déc. 09h00 → jeu. 17 déc. 09h00, client = une société                            | Refusée              | RM-01 : seuls les particuliers louent                    | **400** |
+| 17 | B, lun. 14 déc. 09h00 → jeu. 17 déc. 09h00, client né le 15 déc. 2005, permis obtenu le 20 déc. 2023 | Refusée     | RM-02 : 20 ans le 14 déc. 2026                           | **400** |
+| 18 | B, lun. 14 déc. 09h00 → jeu. 17 déc. 09h00, client né le 14 déc. 2005, permis obtenu le 20 déc. 2023 | Acceptée — 360 DT | RM-02 : 21 ans révolus le jour même                | **201** |
+| 19 | B, lun. 14 déc. 09h00 → jeu. 17 déc. 09h00, permis obtenu le 14 déc. 2024                    | Refusée              | RM-03 : exactement 2 ans, pas « plus de 2 ans »          | **400** |
+| 20 | B, lun. 14 déc. 09h00 → jeu. 17 déc. 09h00, permis obtenu le 13 déc. 2024                    | Acceptée — 360 DT    | RM-03 : plus de 2 ans                                    | **201** |
+| 21 | B, lun. 11 janv. 2027 09h00 → lun. 18 janv. 2027 09h00 (7 jours), demande faite le jeu. 7 janv. 2027, client rendu en retard (3 h) le 10 oct. 2026 | Acceptée — 840 DT | RM-10 : remise de 10 % perdue (moins de 90 jours) | **201** |
+| 22 | Même location que la ligne 21, demande faite le ven. 8 janv. 2027                            | Acceptée — 756 DT    | RM-10 : 90 jours écoulés, remise retrouvée               | **201** |
+
+Code HTTP (TP3) : **201** = réservation créée ; **400** = la demande elle-même enfreint une règle, elle sera toujours refusée (RM-01 à RM-04) ; **409** = la demande est correcte mais entre en conflit avec l'état actuel du parc (REQ-F-16, RM-12, RM-16) : elle peut réussir plus tard si l'état change.
 
 ## Critères d'acceptation
 
