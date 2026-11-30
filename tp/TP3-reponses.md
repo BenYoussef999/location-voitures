@@ -39,3 +39,53 @@
 - « Vérifier le chevauchement » n'en est pas un : c'est le système qui le fait, pas l'acteur. C'est une règle à l'intérieur de « Réserver une catégorie ».
 
 Test : l'acteur peut-il dire « aujourd'hui, j'ai utilisé le système pour… » ? « … annuler une réservation » : oui. « … saisir une date » ou « … vérifier un chevauchement » : non.
+
+## Partie 2 — Modèle du domaine
+
+### Q4 — Les classes et leurs attributs
+
+**a) D'où viennent les attributs de Voiture et de Catégorie** (équivalent de Salle)
+
+| Classe | Attribut | Source |
+|---|---|---|
+| Voiture | immatriculation | R10 : les voitures sont importées avec leur immatriculation et leur catégorie ; REQ-F-09 |
+| Voiture | statut (en service ou retirée) | R4 / REQ-F-12 et RM-17 : une voiture vendue est « retirée », jamais supprimée |
+| Catégorie | code (A, B ou C) | R3 / RM-05 : trois catégories ; R2 : le client choisit une catégorie |
+| Catégorie | tarifJournalier | R3 / RM-05 (80, 120, 180 DT) ; REQ-F-13 et RM-18 : seul le responsable le fixe |
+
+**b) Réservation**
+
+| Attribut | Règle qui le justifie |
+|---|---|
+| dateDebut, dateFinPrevue | REQ-F-01, REQ-F-02, REQ-F-16 (période demandée) ; RM-04 (1 à 30 jours) ; RM-06 (journée commencée) ; RM-09 (forfait week-end) ; RM-12 (retour prévu) |
+| statut (confirmée ou annulée) | RM-15 (confirmée immédiatement) ; REQ-F-07 (annulation) |
+| prixAnnonce | REQ-F-03 ; RM-05 à RM-09 |
+| dateRetrait, kmRetrait | REQ-F-05 (retrait : date, heure, kilométrage) |
+| dateRetour, kmRetour | REQ-F-06 (retour) ; RM-10 (retard de plus de 2 h) ; RM-13 (retard) ; RM-14 (kilomètres) |
+| prixFinal | REQ-F-08 ; RM-13 ; RM-14 |
+| remiseExceptionnelle, motifRemise | REQ-F-14 ; RM-11 (au plus 15 %, avec un motif) |
+
+**Enseignant → Client**
+
+| Attribut | Règle qui le justifie |
+|---|---|
+| nom | R10 (clients habituels importés), REQ-F-04 (réserver pour un client présent) : il faut identifier le client. Hypothèse, pas une règle écrite. |
+| dateNaissance | RM-02 (21 ans révolus au premier jour) |
+| dateObtentionPermis | RM-03 (permis depuis plus de 2 ans) |
+| type (particulier ou société) | RM-01 (seuls les particuliers louent) ; hypothèse de US-02, ligne 16 |
+
+**Entretien** (4e classe, voir le choix plus bas)
+
+| Attribut | Règle qui le justifie |
+|---|---|
+| debut, fin (incluse) | REQ-F-10 (« du… au… inclus ») ; RM-16 |
+
+**Non modélisé :**
+- **La date du dernier retour en retard** (RM-10) : elle se calcule à partir des réservations du client (dateRetour comparée à dateFinPrevue + 2 h), donc ce n'est pas un attribut.
+- **Le montant de la caution** (RM-19) : c'est une question ouverte.
+
+### Q5 — Les associations
+
+**a)** Un client fait **0..*** réservation(s). Une réservation est faite par **1** client. Une voiture a **0..*** réservation(s). Une réservation concerne **1** voiture. Une catégorie regroupe **0..*** voiture(s). Une voiture appartient à **1** catégorie. Une voiture a **0..*** entretien(s). Un entretien concerne **1** voiture.
+
+Pourquoi Réservation est une classe à part : elle relie un client et une voiture, et elle porte ses propres informations (dates, kilométrages, prix, remise). Une voiture est louée plusieurs fois au fil du temps, et un client réserve plusieurs fois. Un simple attribut de Voiture ne pourrait ni garder plusieurs réservations, ni dire quel client les a faites.  
