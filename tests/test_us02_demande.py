@@ -3,7 +3,7 @@ import datetime
 import pytest
 
 
-from app.regles_demande import verifier_particulier
+from app.regles_demande import verifier_age, verifier_particulier
 from app.service import RegleNonRespectee
 
 
