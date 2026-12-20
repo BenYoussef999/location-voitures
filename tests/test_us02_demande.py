@@ -3,7 +3,7 @@ import datetime
 import pytest
 
 
-from app.regles_demande import verifier_age, verifier_particulier, verifier_permis
+from app.regles_demande import verifier_age, verifier_duree, verifier_particulier, verifier_permis
 from app.service import RegleNonRespectee
 
 
@@ -40,3 +40,23 @@ def test_exemple_19_permis_exactement_2_ans_refuse():
 def test_exemple_20_permis_plus_de_2_ans_accepte():
     """Exemple 20 : permis obtenu le 13 déc. 2024, location le 14 déc. 2026 = plus de 2 ans, accepté."""
     verifier_permis(datetime.date(2024, 12, 13), datetime.date(2026, 12, 14))
+
+    
+
+def test_exemple_11_30_jours_accepte():
+    """Exemple 11 : lun. 14 déc. 09h00 → mer. 13 janv. 2027 09h00 = 30 jours, accepté."""
+    verifier_duree(datetime.datetime(2026, 12, 14, 9, 0), datetime.datetime(2027, 1, 13, 9, 0))
+
+
+def test_exemple_12_31_jours_refuse():
+    """Exemple 12 et critère 6 : 14 déc. 09h00 → jeu. 14 janv. 2027 09h00 = 31 jours, RM-04, code 400."""
+    with pytest.raises(RegleNonRespectee) as refus:
+        verifier_duree(datetime.datetime(2026, 12, 14, 9, 0), datetime.datetime(2027, 1, 14, 9, 0))
+    assert "RM-04" in str(refus.value)
+
+
+def test_30_jours_et_1_minute_refuse():
+    """RM-06 : 30 jours et 1 minute = 31 jours comptés, refusé."""
+    with pytest.raises(RegleNonRespectee) as refus:
+        verifier_duree(datetime.datetime(2026, 12, 14, 9, 0), datetime.datetime(2027, 1, 13, 9, 1))
+    assert "RM-04" in str(refus.value)
