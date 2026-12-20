@@ -3,7 +3,7 @@ import datetime
 
 from app.erreurs import Conflit, RegleNonRespectee  # à garder avant regles_demande, qui l'importe d'ici
 from app.modeles import HEURE_TUNIS, Reservation
-from app import regles_demande
+from app import prix as regles_prix, regles_demande, remise
 
 
 def heure_actuelle():
@@ -47,7 +47,8 @@ class ServiceReservation:
         raise Conflit(f"Aucune voiture de catégorie {categorie} n'est disponible sur cette période (REQ-F-16).")
 
     def calculer_prix(self, demande):
-        """Le prix des jours, en DT."""
-        # À FAIRE : RM-05 à RM-09, avec depot.lire_categorie(...)
-        # À FAIRE : RM-10, avec depot.lire_retours(...) et self.maintenant()
-        return None
+        retours = self.depot.lire_retours(demande.client.nom)
+        perdue = remise.remise_perdue(retours, self.maintenant().date())
+        # RM-05 à RM-09 : le calcul est dans app/prix.py
+        resultat = regles_prix.calculer_prix(demande.categorie, demande.dateDebut, demande.dateFin, perdue)
+        return resultat["prixAnnonce"]
