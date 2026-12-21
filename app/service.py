@@ -3,7 +3,7 @@ import datetime
 
 from app.erreurs import Conflit, RegleNonRespectee  # à garder avant regles_demande, qui l'importe d'ici
 from app.modeles import HEURE_TUNIS, Reservation
-from app import prix as regles_prix, regles_demande, remise
+from app import disponibilite, prix as regles_prix, regles_demande, remise
 
 
 def heure_actuelle():
@@ -39,11 +39,31 @@ class ServiceReservation:
             statut="confirmée", prixAnnonce=prix))
 
     def chercher_voiture_libre(self, categorie, debut, fin):
-        """La première voiture de la catégorie libre de debut à fin, sinon Conflit."""
+        """La première voiture de la catégorie libre de debut à fin, sinon Conflit (409)."""
+        motifs = set()   # pourquoi les voitures de la catégorie sont refusées
         for voiture in self.depot.lire_voitures(categorie):
-            # À FAIRE : REQ-F-16 (chevauchement) et RM-12 (2 h) avec depot.lire_reservations(...)
-            # À FAIRE : RM-16 (retirée, ou en entretien avec depot.lire_entretiens(...))
+            if disponibilite.est_retiree(voiture):
+                motifs.add("RM-16")
+                continue
+            if disponibilite.est_en_entretien(self.depot.lire_entretiens(voiture.immatriculation), debut, fin):
+                motifs.add("RM-16")
+                continue
+            reservations = self.depot.lire_reservations(voiture.immatriculation)
+            if any(disponibilite.chevauche(debut, fin, r) for r in reservations):
+                motifs.add("REQ-F-16")
+                continue
+            if any(disponibilite.trop_proche(debut, fin, r) for r in reservations):
+                motifs.add("RM-12")
+                continue
             return voiture
+        # Aucune voiture libre. Si les voitures sont refusées pour des raisons différentes, on
+        # annonce la plus générale : REQ-F-16, puis RM-12, puis RM-16.
+        if "RM-12" in motifs and "REQ-F-16" not in motifs:
+            raise Conflit("Il faut au moins 2 heures entre deux locations d'une même voiture : "
+                          f"aucune voiture de catégorie {categorie} n'est disponible (RM-12).")
+        if motifs == {"RM-16"}:
+            raise Conflit(f"Aucune voiture de catégorie {categorie} n'est disponible : "
+                          "voiture en entretien ou retirée (RM-16).")
         raise Conflit(f"Aucune voiture de catégorie {categorie} n'est disponible sur cette période (REQ-F-16).")
 
     def calculer_prix(self, demande):
