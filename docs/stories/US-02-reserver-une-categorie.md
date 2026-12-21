@@ -44,14 +44,14 @@ Code HTTP (TP3) : **201** = réservation créée ; **400** = la demande elle-mê
 
 ## Critères d'acceptation
 
-- [ ] Étant donné que B1 et B2 sont libres du lundi 7 déc. 2026 10h00 au mercredi 9 déc. 2026 10h00, quand je réserve la catégorie B pour cette période, alors la réservation est confirmée immédiatement et le prix annoncé est 240 DT.
-- [ ] Étant donné que A1 est réservée du lundi 7 déc. 2026 10h00 au mercredi 9 déc. 2026 10h00, quand je demande la catégorie A du mardi 8 déc. 08h00 au jeudi 10 déc. 08h00, alors la réservation est refusée et un message indique qu'aucune voiture de cette catégorie n'est disponible sur cette période.
-- [ ] Étant donné que A1 doit être rendue le mercredi 9 déc. 2026 à 10h00, quand je demande la catégorie A du mercredi 9 déc. 2026 11h00 au vendredi 11 déc. 2026 11h00, alors la réservation est refusée et un message indique qu'il faut au moins 2 heures entre deux locations d'une même voiture.
-- [ ] Étant donné que C1 est en entretien du 14 au 16 déc. 2026 inclus, quand je demande la catégorie C du mardi 15 déc. 10h00 au jeudi 17 déc. 10h00, alors la réservation est refusée et un message indique qu'aucune voiture de cette catégorie n'est disponible.
+- [x] Étant donné que B1 et B2 sont libres du lundi 7 déc. 2026 10h00 au mercredi 9 déc. 2026 10h00, quand je réserve la catégorie B pour cette période, alors la réservation est confirmée immédiatement et le prix annoncé est 240 DT.
+- [x] Étant donné que A1 est réservée du lundi 7 déc. 2026 10h00 au mercredi 9 déc. 2026 10h00, quand je demande la catégorie A du mardi 8 déc. 08h00 au jeudi 10 déc. 08h00, alors la réservation est refusée et un message indique qu'aucune voiture de cette catégorie n'est disponible sur cette période.
+- [x] Étant donné que A1 doit être rendue le mercredi 9 déc. 2026 à 10h00, quand je demande la catégorie A du mercredi 9 déc. 2026 11h00 au vendredi 11 déc. 2026 11h00, alors la réservation est refusée et un message indique qu'il faut au moins 2 heures entre deux locations d'une même voiture.
+- [x] Étant donné que C1 est en entretien du 14 au 16 déc. 2026 inclus, quand je demande la catégorie C du mardi 15 déc. 10h00 au jeudi 17 déc. 10h00, alors la réservation est refusée et un message indique qu'aucune voiture de cette catégorie n'est disponible.
 - [x] Étant donné que la catégorie B est libre, que je suis né le 15 déc. 2005 et que j'ai obtenu mon permis le 20 déc. 2023, quand je demande la catégorie B du lundi 14 déc. 2026 09h00 au jeudi 17 déc. 2026 09h00, alors la réservation est refusée et un message indique qu'il faut avoir 21 ans révolus au premier jour de la location.
 - [x] Étant donné que la catégorie B est libre, quand je demande la catégorie B du lundi 14 déc. 2026 09h00 au jeudi 14 janv. 2027 09h00 (31 jours), alors la réservation est refusée et un message indique qu'une location dure au maximum 30 jours.
-- [ ] Étant donné que la catégorie B est libre, quand je réserve la catégorie B du lundi 14 déc. 2026 09h00 au lundi 21 déc. 2026 09h00 (7 jours), alors le prix annoncé est 756 DT.
-- [ ] Étant donné que la catégorie B est libre, quand je réserve la catégorie B du vendredi 4 déc. 2026 17h00 au lundi 7 déc. 2026 09h00, alors le prix annoncé est 240 DT.
+- [x] Étant donné que la catégorie B est libre, quand je réserve la catégorie B du lundi 14 déc. 2026 09h00 au lundi 21 déc. 2026 09h00 (7 jours), alors le prix annoncé est 756 DT.
+- [x] Étant donné que la catégorie B est libre, quand je réserve la catégorie B du vendredi 4 déc. 2026 17h00 au lundi 7 déc. 2026 09h00, alors le prix annoncé est 240 DT.
 
 ## Questions ouvertes
 
